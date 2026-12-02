@@ -37,4 +37,6 @@ public class User {
 
     @Builder.Default
     private Set<Long> friends = new HashSet<>();
+
+    private Boolean isAcceptFriendship;
 }

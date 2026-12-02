@@ -40,4 +40,7 @@ public class Film {
 
     @Builder.Default
     private Set<Long> likes = new HashSet<>();
+
+    private Set<Genre> genres = new HashSet<>();
+    private Mpa mpa;
 }
