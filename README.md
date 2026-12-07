@@ -9,6 +9,7 @@
 ### Примеры SQL-запросов
 
 **1. Получить топ-10 самых популярных фильмов:**
+
 ```sql
 SELECT f.*, m.mpa_rating
 FROM films AS f
@@ -20,6 +21,7 @@ LIMIT 10;
 ```
 
 **2. Получить всех друзей пользователя с ID=1:**
+
 ```sql
 SELECT u.*
 FROM users AS u
@@ -28,6 +30,7 @@ WHERE uf.user_id = 1;
 ```
 
 **3. Найти общих друзей между пользователями с ID=1 и ID=2:**
+
 ```sql
 SELECT u.*
 FROM users AS u
@@ -37,6 +40,7 @@ WHERE uf1.user_id = 1 AND uf2.user_id = 2;
 ```
 
 **4. Получить фильм с ID=1 со всеми его жанрами:**
+
 ```sql
 -- Сначала получаем основную информацию о фильме
 SELECT f.*, m.mpa_rating
