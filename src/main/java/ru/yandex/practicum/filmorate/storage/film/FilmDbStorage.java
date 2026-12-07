@@ -112,4 +112,14 @@ public class FilmDbStorage implements FilmStorage {
     public boolean deleteById(Integer id) {
         return jdbc.update("DELETE FROM films WHERE id=?", id) > 0;
     }
+
+    @Override
+    public void addLike(Integer filmId, Long userId) {
+        jdbc.update("MERGE INTO likes (film_id, user_id) KEY(film_id, user_id) VALUES (?, ?)", filmId, userId);
+    }
+
+    @Override
+    public void removeLike(Integer filmId, Long userId) {
+        jdbc.update("DELETE FROM likes WHERE film_id = ? AND user_id = ?", filmId, userId);
+    }
 }

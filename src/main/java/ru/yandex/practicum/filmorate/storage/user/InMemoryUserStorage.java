@@ -40,4 +40,29 @@ public class InMemoryUserStorage implements UserStorage {
     public boolean deleteById(Long id) {
         return users.remove(id) != null;
     }
+
+    @Override
+    public void addFriendRequest(Long userId, Long friendId) {
+
+    }
+
+    @Override
+    public void acceptFriendRequest(Long userId, Long friendId) {
+
+    }
+
+    @Override
+    public void removeFriend(Long userId, Long friendId) {
+
+    }
+
+    @Override
+    public List<User> findFriends(Long userId) {
+        return List.of();
+    }
+
+    @Override
+    public List<User> findCommonFriends(Long userId, Long otherId) {
+        return List.of();
+    }
 }

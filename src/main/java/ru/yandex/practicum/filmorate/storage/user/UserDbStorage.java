@@ -78,4 +78,44 @@ public class UserDbStorage implements UserStorage {
     public boolean deleteById(Long id) {
         return jdbc.update("DELETE FROM users WHERE id=?", id) > 0;
     }
+
+    @Override
+    public void addFriendRequest(Long userId, Long friendId) {
+        jdbc.update("MERGE INTO friends (user_id, friend_id, is_accept_friendship) KEY(user_id, friend_id) " +
+                "VALUES (?, ?, FALSE)", userId, friendId);
+    }
+
+    @Override
+    public void acceptFriendRequest(Long userId, Long friendId) {
+        jdbc.update("UPDATE friends SET is_accept_friendship = TRUE WHERE user_id = ? AND friend_id = ?",
+                userId, friendId);
+        jdbc.update("MERGE INTO friends (user_id, friend_id, is_accept_friendship) KEY(user_id, friend_id) " +
+                "VALUES (?, ?, TRUE)", friendId, userId);
+    }
+
+    @Override
+    public void removeFriend(Long userId, Long friendId) {
+        jdbc.update("DELETE FROM friends WHERE (user_id = ? AND friend_id = ?) " +
+                "OR (user_id = ? AND friend_id = ?)", userId, friendId, friendId, userId);
+    }
+
+    @Override
+    public List<User> findFriends(Long userId) {
+        String sql = "SELECT u.* FROM users u " +
+                "JOIN friends f ON u.id = f.friend_id " +
+                "WHERE f.user_id = ? AND f.is_accept_friendship = TRUE " +
+                "ORDER BY u.id";
+        return jdbc.query(sql, userRowMapper, userId);
+    }
+
+    @Override
+    public List<User> findCommonFriends(Long userId, Long otherId) {
+        String sql = "SELECT u.* FROM users u " +
+                "JOIN friends f1 ON u.id = f1.friend_id " +
+                "JOIN friends f2 ON u.id = f2.friend_id " +
+                "WHERE f1.user_id = ? AND f1.is_accept_friendship = TRUE " +
+                "  AND f2.user_id = ? AND f2.is_accept_friendship = TRUE " +
+                "ORDER BY u.id";
+        return jdbc.query(sql, userRowMapper, userId, otherId);
+    }
 }

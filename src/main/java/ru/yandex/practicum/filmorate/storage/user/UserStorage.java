@@ -15,4 +15,14 @@ public interface UserStorage {
     List<User> findAll();
 
     boolean deleteById(Long id);
+
+    void addFriendRequest(Long userId, Long friendId);
+
+    void acceptFriendRequest(Long userId, Long friendId);
+
+    void removeFriend(Long userId, Long friendId);
+
+    List<User> findFriends(Long userId);
+
+    List<User> findCommonFriends(Long userId, Long otherId);
 }

@@ -40,4 +40,14 @@ public class InMemoryFilmStorage implements FilmStorage {
     public boolean deleteById(Integer id) {
         return films.remove(id) != null;
     }
+
+    @Override
+    public void addLike(Integer filmId, Long userId) {
+
+    }
+
+    @Override
+    public void removeLike(Integer filmId, Long userId) {
+
+    }
 }
