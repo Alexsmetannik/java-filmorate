@@ -49,10 +49,10 @@ public class FilmDbStorageTest {
 
     private User sampleUser(String login) {
         return User.builder()
-                .email("test@test.com")
+                .email(login + "@example.com")
                 .login(login)
-                .name("Alex")
-                .birthday(LocalDate.of(2000, 10, 10))
+                .name("Alex " + login)
+                .birthday(LocalDate.of(1990, 1, 1))
                 .build();
     }
 

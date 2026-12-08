@@ -32,7 +32,7 @@ public class UserDbStorageTest {
         return User.builder()
                 .email(login + "@example.com")
                 .login(login)
-                .name("Name " + login)
+                .name("Alex " + login)
                 .birthday(LocalDate.of(1990, 1, 1))
                 .build();
     }
@@ -47,7 +47,7 @@ public class UserDbStorageTest {
         assertThat(found.get())
                 .hasFieldOrPropertyWithValue("login", "alice")
                 .hasFieldOrPropertyWithValue("email", "alice@example.com")
-                .hasFieldOrPropertyWithValue("name", "Name alice")
+                .hasFieldOrPropertyWithValue("name", "Alex alice")
                 .hasFieldOrPropertyWithValue("birthday", LocalDate.of(1990, 1, 1));
     }
 
@@ -110,5 +110,70 @@ public class UserDbStorageTest {
         Optional<User> reloaded = userStorage.findById(alice.getId());
         assertThat(reloaded).isPresent();
         assertThat(reloaded.get().getFriends()).containsExactly(bob.getId());
+    }
+
+    @Test
+    void addFriendRequest_shouldBeIdempotent() {
+        User alice = userStorage.add(sampleUser("alice"));
+        User bob = userStorage.add(sampleUser("bob"));
+
+        userStorage.addFriendRequest(alice.getId(), bob.getId());
+        userStorage.addFriendRequest(alice.getId(), bob.getId());
+
+        Integer rows =
+                jdbc.queryForObject("SELECT COUNT(*) FROM friends WHERE user_id = ? AND friend_id = ?", Integer.class,
+                        alice.getId(), bob.getId());
+        assertThat(rows).isEqualTo(1);
+    }
+
+    @Test
+    void removeFriend_shouldDeleteBothDirections() {
+        User alice = userStorage.add(sampleUser("alice"));
+        User bob = userStorage.add(sampleUser("bob"));
+
+        userStorage.addFriendRequest(alice.getId(), bob.getId());
+        userStorage.acceptFriendRequest(bob.getId(), alice.getId());
+        userStorage.removeFriend(alice.getId(), bob.getId());
+
+        assertThat(userStorage.findFriends(alice.getId())).isEmpty();
+        assertThat(userStorage.findFriends(bob.getId())).isEmpty();
+    }
+
+    @Test
+    void findFriends_shouldReturnEmptyForUserWithoutFriends() {
+        User lonely = userStorage.add(sampleUser("lonely"));
+        assertThat(userStorage.findFriends(lonely.getId())).isEmpty();
+    }
+
+    @Test
+    void findCommonFriends_shouldReturnOnlyConfirmedCommonFriends() {
+        User a = userStorage.add(sampleUser("a"));
+        User b = userStorage.add(sampleUser("b"));
+        User c = userStorage.add(sampleUser("c"));
+        User d = userStorage.add(sampleUser("d"));
+
+        userStorage.addFriendRequest(a.getId(), b.getId());
+        userStorage.acceptFriendRequest(b.getId(), a.getId());
+        userStorage.addFriendRequest(a.getId(), c.getId());
+        userStorage.acceptFriendRequest(c.getId(), a.getId());
+        userStorage.addFriendRequest(b.getId(), c.getId());
+        userStorage.acceptFriendRequest(c.getId(), b.getId());
+        userStorage.addFriendRequest(a.getId(), d.getId());
+
+        List<User> common = userStorage.findCommonFriends(a.getId(), b.getId());
+        assertThat(common).extracting(User::getId).containsExactly(c.getId());
+    }
+
+    @Test
+    void findCommonFriends_shouldIgnoreUnconfirmedRequests() {
+        User a = userStorage.add(sampleUser("a2"));
+        User b = userStorage.add(sampleUser("b2"));
+        User c = userStorage.add(sampleUser("c2"));
+
+        userStorage.addFriendRequest(a.getId(), c.getId());
+        userStorage.addFriendRequest(b.getId(), c.getId());
+
+        List<User> common = userStorage.findCommonFriends(a.getId(), b.getId());
+        assertThat(common).isEmpty();
     }
 }
