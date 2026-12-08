@@ -103,8 +103,7 @@ public class UserDbStorage implements UserStorage {
     public List<User> findFriends(Long userId) {
         String sql = "SELECT u.* FROM users u " +
                 "JOIN friends f ON u.id = f.friend_id " +
-                "WHERE f.user_id = ? AND f.is_accept_friendship = TRUE " +
-                "ORDER BY u.id";
+                "WHERE f.user_id = ? ORDER BY u.id";
         return jdbc.query(sql, userRowMapper, userId);
     }
 

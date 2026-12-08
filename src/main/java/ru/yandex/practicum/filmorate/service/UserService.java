@@ -16,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserService {
 
-    @Qualifier("UserDbStorage")
+    @Qualifier("userDbStorage")
     private final UserStorage userStorage;
 
     public User createUser(User user) {

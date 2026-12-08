@@ -122,4 +122,21 @@ public class FilmDbStorage implements FilmStorage {
     public void removeLike(Integer filmId, Long userId) {
         jdbc.update("DELETE FROM likes WHERE film_id = ? AND user_id = ?", filmId, userId);
     }
+
+    @Override
+    public List<Film> findPopular(int limit) {
+        String sql = "SELECT f.*, m.mpa_rating, COUNT(l.user_id) AS like_count " +
+                "FROM films f " +
+                "LEFT JOIN film_mpa m ON f.mpa_id = m.id " +
+                "LEFT JOIN likes l ON l.film_id = f.id " +
+                "GROUP BY f.id, m.id " +
+                "ORDER BY like_count DESC, f.id ASC " +
+                "LIMIT ?";
+        List<Film> films = jdbc.query(sql, filmRowMapper, limit);
+        for (Film f : films) {
+            loadGenres(f);
+            loadLikes(f);
+        }
+        return films;
+    }
 }

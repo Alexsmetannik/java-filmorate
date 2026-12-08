@@ -50,4 +50,9 @@ public class InMemoryFilmStorage implements FilmStorage {
     public void removeLike(Integer filmId, Long userId) {
 
     }
+
+    @Override
+    public List<Film> findPopular(int limit) {
+        return List.of();
+    }
 }

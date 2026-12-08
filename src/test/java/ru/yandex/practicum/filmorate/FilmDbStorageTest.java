@@ -47,6 +47,15 @@ public class FilmDbStorageTest {
                 .build();
     }
 
+    private User sampleUser(String login) {
+        return User.builder()
+                .email("test@test.com")
+                .login(login)
+                .name("Alex")
+                .birthday(LocalDate.of(2000, 10, 10))
+                .build();
+    }
+
     @Test
     void add_shouldPersistAndAssignId() {
         Film saved = filmStorage.add(sampleFilm("Inception"));
@@ -177,5 +186,93 @@ public class FilmDbStorageTest {
 
         assertThat(genreLinks).isZero();
         assertThat(likes).isZero();
+    }
+
+    @Test
+    void addLike_shouldPersistLike() {
+        Film film = filmStorage.add(sampleFilm("Liked"));
+        User user = userStorage.add(sampleUser("liker1"));
+
+        filmStorage.addLike(film.getId(), user.getId());
+        Optional<Film> reloaded = filmStorage.findById(film.getId());
+
+        assertThat(reloaded).isPresent();
+        assertThat(reloaded.get().getLikes()).containsExactly(user.getId());
+    }
+
+    @Test
+    void addLike_shouldBeIdempotent() {
+        Film film = filmStorage.add(sampleFilm("LikedTwice"));
+        User user = userStorage.add(sampleUser("liker2"));
+
+        filmStorage.addLike(film.getId(), user.getId());
+        filmStorage.addLike(film.getId(), user.getId());
+        Optional<Film> reloaded = filmStorage.findById(film.getId());
+
+        assertThat(reloaded).isPresent();
+        assertThat(reloaded.get().getLikes()).containsExactly(user.getId());
+    }
+
+    @Test
+    void removeLike_shouldDeleteLike() {
+        Film film = filmStorage.add(sampleFilm("ToUnlike"));
+        User user = userStorage.add(sampleUser("unliker"));
+
+        filmStorage.addLike(film.getId(), user.getId());
+        filmStorage.removeLike(film.getId(), user.getId());
+        Optional<Film> reloaded = filmStorage.findById(film.getId());
+
+        assertThat(reloaded).isPresent();
+        assertThat(reloaded.get().getLikes()).isEmpty();
+    }
+
+    @Test
+    void removeLike_shouldNotFailWhenLikeMissing() {
+        Film film = filmStorage.add(sampleFilm("NoLike"));
+        User user = userStorage.add(sampleUser("nobody"));
+
+        filmStorage.removeLike(film.getId(), user.getId());
+        Optional<Film> reloaded = filmStorage.findById(film.getId());
+
+        assertThat(reloaded).isPresent();
+        assertThat(reloaded.get().getLikes()).isEmpty();
+    }
+
+    @Test
+    void findPopular_shouldOrderByLikesThenId() {
+        User u1 = userStorage.add(sampleUser("p1"));
+        User u2 = userStorage.add(sampleUser("p2"));
+
+        Film a = filmStorage.add(sampleFilm("A"));
+        Film b = filmStorage.add(sampleFilm("B"));
+        Film c = filmStorage.add(sampleFilm("C"));
+        Film d = filmStorage.add(sampleFilm("D"));
+
+        filmStorage.addLike(b.getId(), u1.getId());
+        filmStorage.addLike(b.getId(), u2.getId());
+        filmStorage.addLike(c.getId(), u1.getId());
+        filmStorage.addLike(c.getId(), u2.getId());
+        filmStorage.addLike(d.getId(), u1.getId());
+
+        List<Film> popular = filmStorage.findPopular(10);
+
+        assertThat(popular).extracting(Film::getId).containsExactly(b.getId(), c.getId(), d.getId(), a.getId());
+    }
+
+    @Test
+    void findPopular_shouldRespectLimit() {
+        User u = userStorage.add(sampleUser("lim"));
+        Film f1 = filmStorage.add(sampleFilm("F1"));
+        Film f2 = filmStorage.add(sampleFilm("F2"));
+        Film f3 = filmStorage.add(sampleFilm("F3"));
+
+        filmStorage.addLike(f1.getId(), u.getId());
+        filmStorage.addLike(f2.getId(), u.getId());
+        filmStorage.addLike(f3.getId(), u.getId());
+
+        List<Film> popular = filmStorage.findPopular(2);
+
+        assertThat(popular).hasSize(2);
+        assertThat(popular).extracting(Film::getId).containsExactly(f1.getId(), f2.getId());
     }
 }

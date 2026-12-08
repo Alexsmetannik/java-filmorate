@@ -63,11 +63,7 @@ public class FilmService {
 
     public List<Film> getPopularFilms(Integer count) {
         int limit = (count == null || count <= 0) ? 10 : count;
-        return filmStorage.findAll().stream()
-                .sorted(Comparator.comparingInt((Film f)
-                        -> f.getLikes().size()).reversed().thenComparingInt(Film::getId))
-                .limit(limit)
-                .toList();
+        return filmStorage.findPopular(limit);
     }
 
     private void validateReferences(Film film) {
