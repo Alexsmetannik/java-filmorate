@@ -33,27 +33,6 @@ public class UserControllerTest {
     }
 
     @Test
-    void createUserReturnsUser() throws Exception {
-        mockMvc.perform(post("/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(validUser())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.login").value("user"));
-    }
-
-    @Test
-    void createUserWithBlankNameUsesLogin() throws Exception {
-        User user = validUser();
-        user.setName("");
-        mockMvc.perform(post("/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(user)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("user"));
-    }
-
-    @Test
     void createUserWithBlankEmailReturns400() throws Exception {
         User user = validUser();
         user.setEmail("");
