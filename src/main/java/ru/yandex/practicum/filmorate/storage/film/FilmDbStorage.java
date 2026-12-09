@@ -12,10 +12,7 @@ import ru.yandex.practicum.filmorate.model.Mpa;
 
 import java.sql.Date;
 import java.sql.PreparedStatement;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @Repository("filmDbStorage")
 @RequiredArgsConstructor
@@ -70,7 +67,11 @@ public class FilmDbStorage implements FilmStorage {
 
     private void saveGenres(Film film) {
         if (film.getGenres() == null) return;
-        for (Genre g : film.getGenres()) {
+        List<Genre> sorted = film.getGenres().stream()
+                .sorted(Comparator.comparing(Genre::getId))
+                .toList();
+
+        for (Genre g : sorted) {
             jdbc.update("INSERT INTO film_genre (film_id, genre_id) VALUES (?, ?)", film.getId(), g.getId());
         }
     }
@@ -98,9 +99,16 @@ public class FilmDbStorage implements FilmStorage {
     }
 
     private void loadGenres(Film film) {
-        String sql = "SELECT g.id, g.genre_type FROM genre g JOIN film_genre fg ON g.id=fg.genre_id WHERE fg.film_id=?";
-        film.setGenres(new HashSet<>(jdbc.query(sql, (rs, rn)
-                -> new Genre(rs.getInt("id"), rs.getString("genre_type")), film.getId())));
+        String sql = "SELECT g.id, g.genre_type FROM genre g " +
+                "JOIN film_genre fg ON g.id = fg.genre_id " +
+                "WHERE fg.film_id = ? " +
+                "ORDER BY g.id ASC";
+
+        List<Genre> genres = jdbc.query(sql,
+                (rs, rn) -> new Genre(rs.getInt("id"), rs.getString("genre_type")),
+                film.getId());
+
+        film.setGenres(new LinkedHashSet<>(genres));
     }
 
     private void loadLikes(Film film) {
