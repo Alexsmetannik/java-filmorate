@@ -1,14 +1,12 @@
 package ru.yandex.practicum.filmorate.storage.user;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 import ru.yandex.practicum.filmorate.model.User;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Slf4j
-@Component
 public class InMemoryUserStorage implements UserStorage {
     private final Map<Long, User> users = new HashMap<>();
     private final AtomicLong idCounter = new AtomicLong(0);
@@ -41,5 +39,30 @@ public class InMemoryUserStorage implements UserStorage {
     @Override
     public boolean deleteById(Long id) {
         return users.remove(id) != null;
+    }
+
+    @Override
+    public void addFriendRequest(Long userId, Long friendId) {
+
+    }
+
+    @Override
+    public void acceptFriendRequest(Long userId, Long friendId) {
+
+    }
+
+    @Override
+    public void removeFriend(Long userId, Long friendId) {
+
+    }
+
+    @Override
+    public List<User> findFriends(Long userId) {
+        return List.of();
+    }
+
+    @Override
+    public List<User> findCommonFriends(Long userId, Long otherId) {
+        return List.of();
     }
 }

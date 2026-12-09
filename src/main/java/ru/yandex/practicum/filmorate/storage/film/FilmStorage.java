@@ -15,4 +15,10 @@ public interface FilmStorage {
     List<Film> findAll();
 
     boolean deleteById(Integer id);
+
+    void addLike(Integer filmId, Long userId);
+
+    void removeLike(Integer filmId, Long userId);
+
+    List<Film> findPopular(int limit);
 }
