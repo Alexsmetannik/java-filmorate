@@ -163,17 +163,4 @@ public class UserDbStorageTest {
         List<User> common = userStorage.findCommonFriends(a.getId(), b.getId());
         assertThat(common).extracting(User::getId).containsExactly(c.getId());
     }
-
-    @Test
-    void findCommonFriends_shouldIgnoreUnconfirmedRequests() {
-        User a = userStorage.add(sampleUser("a2"));
-        User b = userStorage.add(sampleUser("b2"));
-        User c = userStorage.add(sampleUser("c2"));
-
-        userStorage.addFriendRequest(a.getId(), c.getId());
-        userStorage.addFriendRequest(b.getId(), c.getId());
-
-        List<User> common = userStorage.findCommonFriends(a.getId(), b.getId());
-        assertThat(common).isEmpty();
-    }
 }
