@@ -95,15 +95,17 @@ public class UserDbStorage implements UserStorage {
 
     @Override
     public void removeFriend(Long userId, Long friendId) {
-        jdbc.update("DELETE FROM friends WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)",
-                userId, friendId, friendId, userId);
+        jdbc.update("DELETE FROM friends WHERE user_id = ? AND friend_id = ?", userId, friendId);
+        jdbc.update("DELETE FROM friends WHERE user_id = ? AND friend_id = ? AND is_accept_friendship = TRUE",
+                friendId, userId);
     }
 
     @Override
     public List<User> findFriends(Long userId) {
         String sql = "SELECT DISTINCT u.* FROM users u " +
-                "JOIN friends f ON u.id = f.friend_id OR u.id = f.user_id " +
-                "WHERE (f.user_id = ? OR f.friend_id = ?) AND u.id != ? ORDER BY u.id";
+                "JOIN friends f ON (u.id = f.friend_id AND f.user_id = ?)" +
+                " OR (u.id = f.user_id AND f.friend_id = ? AND f.is_accept_friendship = TRUE) " +
+                "WHERE u.id != ? ORDER BY u.id";
         return jdbc.query(sql, userRowMapper, userId, userId, userId);
     }
 

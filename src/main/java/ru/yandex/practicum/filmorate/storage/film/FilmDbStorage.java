@@ -67,11 +67,7 @@ public class FilmDbStorage implements FilmStorage {
 
     private void saveGenres(Film film) {
         if (film.getGenres() == null) return;
-        List<Genre> sorted = film.getGenres().stream()
-                .sorted(Comparator.comparing(Genre::getId))
-                .toList();
-
-        for (Genre g : sorted) {
+        for (Genre g : film.getGenres()) {
             jdbc.update("INSERT INTO film_genre (film_id, genre_id) VALUES (?, ?)", film.getId(), g.getId());
         }
     }

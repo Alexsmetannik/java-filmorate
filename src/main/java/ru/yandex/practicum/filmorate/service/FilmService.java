@@ -12,7 +12,7 @@ import ru.yandex.practicum.filmorate.storage.genre.GenreStorage;
 import ru.yandex.practicum.filmorate.storage.mpa.MpaStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -71,11 +71,11 @@ public class FilmService {
                     -> new NotFoundException("Рейтинг MPA с id=" + film.getMpa().getId() + " не найден"));
         }
         if (film.getGenres() != null) {
-            Set<Genre> resolved = new HashSet<>();
+            Set<Genre> resolved = new LinkedHashSet<>();
             for (Genre g : film.getGenres()) {
                 if (g == null || g.getId() == null) continue;
-                Genre fromDb = genreStorage.findById(g.getId()).orElseThrow(()
-                        -> new NotFoundException("Жанр с id=" + g.getId() + " не найден"));
+                Genre fromDb = genreStorage.findById(g.getId()).orElseThrow(() ->
+                        new NotFoundException("Жанр с id=" + g.getId() + " не найден"));
                 resolved.add(fromDb);
             }
             film.setGenres(resolved);
