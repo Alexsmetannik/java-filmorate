@@ -12,11 +12,10 @@ import ru.yandex.practicum.filmorate.validation.ReleaseDateValid;
 
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Film.
- */
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -41,6 +40,7 @@ public class Film {
     @Builder.Default
     private Set<Long> likes = new HashSet<>();
 
-    private Set<Genre> genres = new HashSet<>();
+    @Builder.Default
+    private Set<Genre> genres = new LinkedHashSet<>();
     private Mpa mpa;
 }

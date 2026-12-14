@@ -9,5 +9,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Genre {
     private Integer id;
-    private String genreType;
+    private String name;
 }

@@ -48,31 +48,27 @@ public class UserController {
     }
 
     @PutMapping("/{id}/friends/{friendId}")
-    public void addFriend(@PathVariable Long id, @PathVariable Long friendId) {
-        log.debug("PUT /users/{}/friends/{} — запрос на добавление в друзья", id, friendId);
-        userService.addFriend(id, friendId);
+    public void sendFriendRequest(@PathVariable Long id, @PathVariable Long friendId) {
+        userService.sendFriendRequest(id, friendId);
+    }
+
+    @PutMapping("/{id}/friends/{friendId}/accept")
+    public void acceptFriendRequest(@PathVariable Long id, @PathVariable Long friendId) {
+        userService.acceptFriendRequest(id, friendId);
     }
 
     @DeleteMapping("/{id}/friends/{friendId}")
     public void removeFriend(@PathVariable Long id, @PathVariable Long friendId) {
-        log.debug("DELETE /users/{}/friends/{} — запрос на удаление из друзей", id, friendId);
         userService.removeFriend(id, friendId);
     }
 
     @GetMapping("/{id}/friends")
     public List<User> getFriends(@PathVariable Long id) {
-        log.debug("GET /users/{}/friends — запрос списка друзей", id);
-        List<User> friends = userService.getFriends(id);
-        log.debug("GET /users/{}/friends — возвращено {} друзей", id, friends.size());
-        return friends;
+        return userService.getFriends(id);
     }
 
     @GetMapping("/{id}/friends/common/{otherId}")
-    public List<User> getCommonFriends(@PathVariable Long id,
-                                       @PathVariable Long otherId) {
-        log.debug("GET /users/{}/friends/common/{} — запрос общих друзей", id, otherId);
-        List<User> common = userService.getCommonFriends(id, otherId);
-        log.debug("GET /users/{}/friends/common/{} — найдено {} общих друзей", id, otherId, common.size());
-        return common;
+    public List<User> getCommonFriends(@PathVariable Long id, @PathVariable Long otherId) {
+        return userService.getCommonFriends(id, otherId);
     }
 }
